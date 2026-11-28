@@ -1,0 +1,13 @@
+Metric,Value,Interpretation
+P(Congestion),0.1472906812712638,7100 of 48204 rows are congested.
+P(Clear Weather),0.277798522944154,13391 of 48204 rows have Clear weather.
+P(Congestion AND Clear Weather),0.03657372832130114,1763 of 48204 rows meet both conditions.
+P(Clear Weather | Congestion),0.2483098591549296,Fraction of congested rows with Clear weather.
+P(High Temperature | Congestion),0.26295774647887327,1867 of 7100 congested rows with valid nonzero temperatures exceed 292 K.
+Product of individual probabilities,0.04091713370059525,P(Congestion) multiplied by P(Clear Weather).
+Joint probability minus product,-0.004343405379294112,Joint probability differs from the product; the events show evidence of dependence.
+Odds ratio (Clear vs Clouds),0.7353882125733118,Congestion odds are lower in Clear than in Clouds.
+Clear: congestion,1763.0,2x2 contingency table count.
+Clear: no congestion,11628.0,2x2 contingency table count.
+Clouds: congestion,2592.0,2x2 contingency table count.
+Clouds: no congestion,12572.0,2x2 contingency table count.
