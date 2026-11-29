@@ -1,0 +1,4 @@
+cluster,cluster_size,mean_traffic_volume,mean_hour,mean_temperature,mean_rainfall,mean_weather_severity,most_common_weather,interpretation
+0,14453,3167.3820660070573,19.861620424825297,282.6557314052446,0.8025648654258631,1.152228065319679,Clouds,"below or at overall traffic (3167.4 vehicles), mean hour 19.9 (evening), weather severity 1.15; these descriptors reflect measured cluster averages."
+1,13896,893.3204519286126,3.0062607944732296,278.81788032527345,0.15070955670696604,1.2303152439902116,Clear,"below or at overall traffic (893.3 vehicles), mean hour 3.0 (night), weather severity 1.23; these descriptors reflect measured cluster averages."
+2,19838,4984.346456295998,11.10938602681722,281.8201693215042,0.12194424841213833,1.2227151282956092,Clouds,"above overall traffic (4984.3 vehicles), mean hour 11.1 (morning), weather severity 1.22; these descriptors reflect measured cluster averages."

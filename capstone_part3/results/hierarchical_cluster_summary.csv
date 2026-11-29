@@ -1,0 +1,4 @@
+cluster,cluster_size,mean_traffic_volume,congestion_category,mean_hour,mean_temperature,mean_rainfall,mean_weather_severity,interpretation
+0,897,3801.1560758082496,High,17.977703455964324,281.8323901895206,0.07958751393534003,1.0824972129319956,"above sampled overall traffic (3801.2 vehicles), mean hour 18.0 (evening), weather severity 1.08; congestion category High."
+1,523,868.4416826003824,Low,2.9464627151051626,279.0655602294455,0.12472275334608028,1.1510516252390057,"below or at sampled overall traffic (868.4 vehicles), mean hour 2.9 (night), weather severity 1.15; congestion category Low."
+2,580,4704.391379310345,High,9.403448275862068,283.2734068965517,0.16953448275862068,1.3844827586206896,"above sampled overall traffic (4704.4 vehicles), mean hour 9.4 (morning), weather severity 1.38; congestion category High."
