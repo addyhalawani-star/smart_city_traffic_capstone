@@ -1,3 +1,45 @@
 2026-11-29 05:44:20,581 INFO __main__ User selected menu option: 1
 2026-11-29 05:44:28,289 INFO __main__ User selected menu option: 2
 2026-11-29 05:44:34,045 INFO __main__ User selected menu option: 6
+2026-11-29 05:52:07,515 - INFO - __main__ - Loading cleaned dataset from /workspaces/smart_city_traffic_capstone/capstone_part2/cleaned_traffic.csv
+2026-11-29 05:52:07,601 - INFO - __main__ - Dataset dimensions before feature engineering: 48187 rows x 9 columns
+2026-11-29 05:52:07,745 - DEBUG - __main__ - Congestion thresholds (33rd/67th percentiles): Low <= 2157.000000, Medium <= 4585.620000, High > 4585.620000
+2026-11-29 05:52:07,747 - INFO - __main__ - Dataset dimensions after feature engineering: 48187 rows x 34 columns
+2026-11-29 05:52:07,758 - INFO - __main__ - Remaining missing values:
+holiday                    48126
+temp_celsius                  10
+temp_celsius_normalized       10
+2026-11-29 05:52:08,532 - INFO - __main__ - Saved processed dataset to /workspaces/smart_city_traffic_capstone/capstone_part2/processed_traffic.csv
+2026-11-29 05:52:08,542 - INFO - __main__ - First five rows of newly engineered features:
+ hour  day_of_week day_name  month  year  is_weekend  is_rush_hour  is_holiday  temp_celsius  hour_sin  hour_cos  temp_celsius_normalized  clouds_all_normalized
+    9            1  Tuesday     10  2012           0             1           0         15.13  0.707107 -0.707107                 0.612556                    0.4
+   10            1  Tuesday     10  2012           0             0           0         16.21       0.5 -0.866025                 0.624556                   0.75
+   11            1  Tuesday     10  2012           0             0           0         16.43  0.258819 -0.965926                    0.627                    0.9
+   12            1  Tuesday     10  2012           0             0           0         16.98       0.0      -1.0                 0.633111                    0.9
+   13            1  Tuesday     10  2012           0             0           0         17.99 -0.258819 -0.965926                 0.644333                   0.75
+2026-11-29 06:15:06,785 INFO __main__: Stage 1/3: loading and cleaning the original CSV dataset
+2026-11-29 06:15:06,845 ERROR __main__: data_pipeline.py failed with exit code 1
+2026-11-29 06:15:06,845 ERROR __main__: Pipeline failed; stopping execution
+2026-11-29 06:17:09,972 INFO __main__: Stage 1/3: loading and cleaning the original CSV dataset
+2026-11-29 06:17:11,013 INFO __main__: data_pipeline.py completed successfully
+2026-11-29 06:17:11,013 INFO __main__: Stage 2/3: generating engineered features and congestion targets
+2026-11-29 06:17:11,412 - INFO - __main__ - Loading cleaned dataset from /workspaces/smart_city_traffic_capstone/capstone_part2/cleaned_traffic.csv
+2026-11-29 06:17:11,482 - INFO - __main__ - Dataset dimensions before feature engineering: 48187 rows x 9 columns
+2026-11-29 06:17:11,717 - DEBUG - __main__ - Congestion thresholds (33rd/67th percentiles): Low <= 2157.000000, Medium <= 4585.620000, High > 4585.620000
+2026-11-29 06:17:11,731 - INFO - __main__ - Dataset dimensions after feature engineering: 48187 rows x 34 columns
+2026-11-29 06:17:11,774 - INFO - __main__ - Remaining missing values:
+holiday                    48126
+temp_celsius                  10
+temp_celsius_normalized       10
+2026-11-29 06:17:13,329 - INFO - __main__ - Saved processed dataset to /workspaces/smart_city_traffic_capstone/capstone_part2/processed_traffic.csv
+2026-11-29 06:17:13,333 - INFO - __main__ - First five rows of newly engineered features:
+ hour  day_of_week day_name  month  year  is_weekend  is_rush_hour  is_holiday  temp_celsius  hour_sin  hour_cos  temp_celsius_normalized  clouds_all_normalized
+    9            1  Tuesday     10  2012           0             1           0         15.13  0.707107 -0.707107                 0.612556                    0.4
+   10            1  Tuesday     10  2012           0             0           0         16.21       0.5 -0.866025                 0.624556                   0.75
+   11            1  Tuesday     10  2012           0             0           0         16.43  0.258819 -0.965926                    0.627                    0.9
+   12            1  Tuesday     10  2012           0             0           0         16.98       0.0      -1.0                 0.633111                    0.9
+   13            1  Tuesday     10  2012           0             0           0         17.99 -0.258819 -0.965926                 0.644333                   0.75
+2026-11-29 06:17:13,408 INFO __main__: feature_engineering.py completed successfully
+2026-11-29 06:17:13,408 INFO __main__: Stage 3/3: generating all six visualizations
+2026-11-29 06:17:21,360 INFO __main__: visualizations.py completed successfully
+2026-11-29 06:17:21,360 INFO __main__: All pipeline stages completed successfully
