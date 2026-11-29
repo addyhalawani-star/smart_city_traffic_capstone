@@ -1,0 +1,15 @@
+model,task,metric,value
+linear_regression,regression,mae,649.3581801545199
+linear_regression,regression,r_squared,0.8000830299505225
+random_forest_regressor,regression,mae,255.59481901866684
+random_forest_regressor,regression,r_squared,0.9491441896187444
+logistic_regression,classification,accuracy,0.7664453206059348
+logistic_regression,classification,precision,0.7676077005457522
+logistic_regression,classification,recall,0.7674309739672134
+logistic_regression,classification,f1,0.7673784870929057
+logistic_regression,classification,roc_auc,0.9363942072287615
+random_forest_classifier,classification,accuracy,0.9842290931728574
+random_forest_classifier,classification,precision,0.882183908045977
+random_forest_classifier,classification,recall,0.9694736842105263
+random_forest_classifier,classification,f1,0.9237713139418254
+random_forest_classifier,classification,roc_auc,0.9972545919356403

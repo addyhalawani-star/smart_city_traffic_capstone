@@ -1,0 +1,6 @@
+2026-11-29 06:43:47,391 INFO __main__: Loading processed traffic data from /workspaces/smart_city_traffic_capstone/capstone_part2/processed_traffic.csv
+2026-11-29 06:43:49,439 INFO __main__: Training linear_regression on 38549 rows and evaluating on 9638 rows
+2026-11-29 06:43:50,527 INFO __main__: Training random_forest_regressor on 38549 rows and evaluating on 9638 rows
+2026-11-29 06:44:11,826 INFO __main__: Training logistic_regression on 38549 rows and evaluating on 9638 rows
+2026-11-29 06:44:16,621 INFO __main__: Training random_forest_classifier on 38549 rows and evaluating on 9638 rows
+2026-11-29 06:44:19,129 INFO __main__: Completed training and saved metrics, pipelines, and charts.
