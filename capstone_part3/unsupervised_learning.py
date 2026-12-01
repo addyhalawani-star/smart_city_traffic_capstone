@@ -11,6 +11,7 @@ import ast
 import json
 import logging
 import re
+from itertools import combinations
 import sys
 from pathlib import Path
 from typing import Any
@@ -35,11 +36,126 @@ RESULTS_DIR = BASE_DIR / "results"
 CHARTS_DIR = BASE_DIR / "charts"
 MODELS_DIR = BASE_DIR / "models"
 LOG_PATH = BASE_DIR / "ml_pipeline.log"
+def mine_association_rules(
+	raw: pd.DataFrame,
+	features: pd.DataFrame,
+	thresholds: tuple[float, float, float],
+	logger: logging.Logger,
+) -> pd.DataFrame:
+	"""Mine frequent one-to-three-factor rules predicting congestion categories."""
+	if len(raw) != len(features):
+		raise ValueError("Raw and feature rows must be aligned for association mining.")
+	transactions = pd.DataFrame(index=features.index)
+	transactions["time of day"] = features["hour"].map(
+		lambda value: _hour_period(float(value)) if pd.notna(value) else "unknown"
+	)
+
+	datetime_col = find_column(raw, ("datetime", "timestamp", "date_time", "date"))
+	day_col = find_column(raw, ("day_of_week", "weekday", "day"))
+	if datetime_col:
+		parsed_dates = pd.to_datetime(raw[datetime_col], errors="coerce")
+		weekend = parsed_dates.dt.dayofweek.isin([5, 6])
+		weekday_values = parsed_dates.notna()
+	else:
+		weekend = pd.Series(False, index=raw.index)
+		weekday_values = pd.Series(False, index=raw.index)
+		if day_col:
+			day_values = raw[day_col]
+			day_names = day_values.astype(str).str.strip().str.lower()
+			name_map = {
+				"monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "tues": 1,
+				"wednesday": 2, "wed": 2, "thursday": 3, "thu": 3, "thur": 3,
+				"thurs": 3, "friday": 4, "fri": 4, "saturday": 5, "sat": 5,
+				"sunday": 6, "sun": 6,
+			}
+			day_numbers = day_names.map(name_map)
+			numeric_days = pd.to_numeric(day_values, errors="coerce")
+			# Numeric weekday conventions commonly use either 0-6 or 1-7.
+			if numeric_days.notna().any():
+				day_numbers = day_numbers.fillna(numeric_days.where(numeric_days.between(0, 6)))
+				one_based = numeric_days.between(1, 7) & ~numeric_days.between(0, 6)
+				day_numbers = day_numbers.fillna(numeric_days.where(one_based) - 1)
+			weekend = day_numbers.isin([5, 6]) | day_names.isin(["weekend"])
+			weekday_values = day_numbers.notna() | day_names.isin(["weekday", "weekend"])
+	transactions["day type"] = np.where(
+		weekday_values, np.where(weekend, "weekend", "weekday"), "unknown"
+	)
+
+	weather_col = find_column(raw, ("weather_main", "weather"))
+	severity_col = find_column(raw, ("weather_severity", "weather severity"))
+	if weather_col:
+		weather_values = raw[weather_col].fillna("unknown").astype(str).str.strip().str.lower()
+		transactions["weather"] = weather_values.where(weather_values.ne(""), "unknown")
+	elif severity_col:
+		severity = weather_severity_values(raw[severity_col])
+		transactions["weather"] = pd.cut(
+			severity, bins=[-np.inf, 0.5, 1.5, 2.5, np.inf],
+			labels=["clear", "cloudy", "adverse", "severe"],
+		).astype("object").fillna("unknown")
+	else:
+		transactions["weather"] = "unknown"
+		logger.warning("No weather column available; association rules use weather=unknown")
+
+	traffic = pd.to_numeric(features["traffic_volume"], errors="coerce")
+	transactions["congestion"] = np.select(
+		[traffic.le(thresholds[0]), traffic.le(thresholds[1]), traffic.le(thresholds[2])],
+		["Low", "Medium", "High"], default="Severe",
+	)
+
+	condition_dimensions = ("time of day", "day type", "weather")
+	category_values = ("Low", "Medium", "High", "Severe")
+	eligible_columns = [*condition_dimensions, "congestion"]
+	eligible_mask = transactions[eligible_columns].notna().all(axis=1)
+	eligible_mask &= ~transactions[list(condition_dimensions)].eq("unknown").any(axis=1)
+	transactions = transactions.loc[eligible_mask]
+	total = len(transactions)
+	logger.info(
+		"Association-rule mining eligible observations: %d of %d",
+		total, len(features),
+	)
+	rules: list[dict[str, Any]] = []
+	if total:
+		category_supports = transactions["congestion"].value_counts(normalize=True)
+		for condition_count in range(1, len(condition_dimensions) + 1):
+			for dimensions in combinations(condition_dimensions, condition_count):
+				groups = transactions.groupby(list(dimensions), dropna=False, observed=True)
+				for key, group in groups:
+					condition_values = key if isinstance(key, tuple) else (key,)
+					antecedent_count = len(group)
+					category_counts = group["congestion"].value_counts()
+					conditions = " AND ".join(
+						f"{dimension}={value}"
+						for dimension, value in zip(dimensions, condition_values)
+					)
+					for category in category_values:
+						joint_count = int(category_counts.get(category, 0))
+						support = joint_count / total
+						if support < 0.01:
+							continue
+						confidence = joint_count / antecedent_count
+						category_support = float(category_supports.get(category, 0.0))
+						rules.append({
+							"antecedents": conditions,
+							"consequents": category,
+							"support": support,
+							"confidence": confidence,
+							"lift": confidence / category_support if category_support else np.nan,
+					})
+	rule_frame = pd.DataFrame(rules, columns=[
+		"antecedents", "consequents", "support", "confidence", "lift"
+	])
+	if not rule_frame.empty:
+		rule_frame = rule_frame.sort_values(
+			["lift", "support", "confidence"], ascending=[False, False, False]
+		).reset_index(drop=True)
+	logger.info("Mined %d association rules meeting the 1%% support threshold", len(rule_frame))
+	return rule_frame
+
 
 
 def configure_logging() -> logging.Logger:
 	"""Log useful progress and errors to both the console and project log."""
-	BASE_DIR.mkdir(parents=True, exist_ok=True)
+
 	logger = logging.getLogger(__name__)
 	logger.setLevel(logging.INFO)
 	if not logger.handlers:
@@ -466,7 +582,8 @@ def save_hierarchical_charts(
 def write_insights(summary: pd.DataFrame, evaluation: pd.DataFrame, best_k: int,
 				   hierarchical_summary: pd.DataFrame,
 				   comparison: pd.DataFrame,
-				   thresholds: tuple[float, float, float]) -> None:
+				   thresholds: tuple[float, float, float],
+				   association_rules: pd.DataFrame) -> None:
 	"""Write a data-derived summary of the actual generated clustering results."""
 	best = evaluation.loc[evaluation["k"] == best_k].iloc[0]
 
@@ -551,6 +668,30 @@ def write_insights(summary: pd.DataFrame, evaluation: pd.DataFrame, best_k: int,
 		"the preferred result for this run. Both silhouette values indicate moderate separation rather "
 		"than strongly distinct natural groups.",
 		"",
+		"## Association rules",
+		"The rules below use time of day, weekday/weekend, and weather to describe the "
+		"quartile-based congestion categories. Each has 1% or greater joint support; "
+		"associations are descriptive and do not establish causation.",
+	]
+	for rank, (_, rule) in enumerate(association_rules.head(5).iterrows(), start=1):
+		condition_phrases = []
+		for item in str(rule["antecedents"]).split(" AND "):
+			dimension, value = item.split("=", 1)
+			label = {
+				"time of day": "time of day is",
+				"day type": "day type is",
+				"weather": "weather is",
+			}.get(dimension, f"{dimension} is")
+			condition_phrases.append(f"{label} {value}")
+		lines.append(
+			f"{rank}. When {' and '.join(condition_phrases)}, congestion was "
+			f"{str(rule['consequents']).lower()} in {rule['confidence']:.1%} of matching "
+			f"observations (support {rule['support']:.1%}, lift {rule['lift']:.2f})."
+		)
+	if association_rules.empty:
+		lines.append("No association rules met the 1% joint-support threshold.")
+	lines += [
+		"",
 		"## Generated charts",
 		"",
 		"### K-Means elbow evaluation",
@@ -593,6 +734,10 @@ def main() -> None:
 		features, column_info = prepare_frame(raw, logger)
 		aligned_index = column_info.pop("_aligned_index")
 		aligned_raw = raw.loc[aligned_index]
+		association_rules = mine_association_rules(
+			aligned_raw, features, thresholds, logger
+		)
+		association_rules.to_csv(RESULTS_DIR / "association_rules.csv", index=False)
 
 		summary, evaluation, model, preprocessing, scaled, best_k = run_clustering(
 			features, aligned_raw, logger
@@ -613,7 +758,10 @@ def main() -> None:
 		hierarchical_summary.to_csv(RESULTS_DIR / "hierarchical_cluster_summary.csv", index=False)
 		comparison.to_csv(RESULTS_DIR / "clustering_comparison.csv", index=False)
 		save_hierarchical_charts(hierarchical_sample, hierarchical_labels, logger)
-		write_insights(summary, evaluation, best_k, hierarchical_summary, comparison, thresholds)
+		write_insights(
+			summary, evaluation, best_k, hierarchical_summary, comparison,
+			thresholds, association_rules,
+		)
 		logger.info("Unsupervised learning completed successfully")
 	except Exception as exc:
 		logger.exception("Unsupervised learning failed: %s", exc)

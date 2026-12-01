@@ -35,6 +35,14 @@ The hierarchical profiles describe the 2,000-row reproducible sample:
 
 K-Means separates the shared sample better: 0.3334 versus 0.2848, a difference of 0.0486. K-Means is the preferred result for this run. Both silhouette values indicate moderate separation rather than strongly distinct natural groups.
 
+## Association rules
+The rules below use time of day, weekday/weekend, and weather to describe the quartile-based congestion categories. Each has 1% or greater joint support; associations are descriptive and do not establish causation.
+1. When time of day is afternoon and day type is weekend and weather is clouds, congestion was high in 84.3% of matching observations (support 2.0%, lift 3.35).
+2. When time of day is afternoon and day type is weekend and weather is clear, congestion was high in 84.3% of matching observations (support 1.2%, lift 3.35).
+3. When time of day is afternoon and day type is weekend, congestion was high in 82.7% of matching observations (support 4.7%, lift 3.29).
+4. When time of day is night and day type is weekday and weather is mist, congestion was low in 79.1% of matching observations (support 2.7%, lift 3.17).
+5. When time of day is night and weather is mist, congestion was low in 76.5% of matching observations (support 3.6%, lift 3.07).
+
 ## Generated charts
 
 ### K-Means elbow evaluation
